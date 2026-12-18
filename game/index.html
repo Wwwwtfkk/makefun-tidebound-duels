@@ -8,18 +8,20 @@
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
+<div id="lanterns" aria-hidden="true"></div>
 <main id="app">
   <section id="screen-title" class="screen">
     <div class="lantern-row" aria-hidden="true"><span>🏮</span><span>🏮</span><span>🏮</span><span>🏮</span><span>🏮</span></div>
     <h1 id="game-title">EMBER<br>BAZAAR</h1>
-    <p class="tagline">A lantern-lit card duel against the Night Keeper</p>
+    <p class="tagline">Five duels through the night market. Draft your deck. Face the Keeper.</p>
     <div class="suit-legend" id="title-suits"></div>
     <div class="howto">
-      <p><b>⚡ Spend lanterns</b> to play cards. <b>🛡 Block</b> soaks the Keeper's blow.</p>
-      <p><b>✨ Resonance:</b> two cards of one suit in a turn flare for +3.</p>
-      <p><b>♻️ Trade:</b> discard a card once a turn to draw and gain ⚡.</p>
-      <p>Read the Keeper's <b>intent</b> above his hand — then counter it.</p>
+      <p><b>⚡ Spend lanterns</b> to play cards. <b>🛡 Block</b> soaks the blow you can see coming.</p>
+      <p><b>✨ Resonance:</b> 2nd card of a suit flares +3 — a 3rd is a <b>🎆 Grand Resonance</b>.</p>
+      <p><b>🃏 Draft</b> a new card after every duel · <b>♻️ Trade</b> a dead card once a turn.</p>
+      <p>Read the foe's <b>intent</b> — and the one after it — then counter both.</p>
     </div>
+    <div class="title-ladder" id="title-ladder"></div>
     <button id="btn-start" class="big-btn">▶ &nbsp;Light the lanterns</button>
     <p class="keys-hint">Mouse: click a card &nbsp;·&nbsp; Keys 1–7 play &nbsp;·&nbsp; X trade mode &nbsp;·&nbsp; Enter end turn</p>
   </section>
@@ -27,25 +29,36 @@
   <section id="screen-play" class="screen hidden">
     <header id="topbar">
       <div class="brand">🏮 EMBER BAZAAR</div>
+      <div id="stage-map" aria-label="Run progress"></div>
       <div id="round-label">Round 1</div>
       <div id="score-label">Score 0</div>
     </header>
+    <div id="relic-bar" class="hidden"></div>
 
-    <div id="keeper-zone" class="fighter-zone">
+    <div id="foe-zone" class="fighter-zone">
       <div class="fighter-card keeper">
-        <div class="avatar" id="keeper-avatar">🦉</div>
+        <div class="avatar" id="foe-avatar">🦉</div>
         <div class="fighter-info">
-          <div class="fighter-name">The Night Keeper</div>
-          <div class="hp-bar"><div id="keeper-hp-fill" class="hp-fill enemy"></div><span id="keeper-hp-text">30 / 30</span></div>
-          <div class="status-row"><span id="keeper-block" class="pill">🛡 0</span><span id="keeper-burn" class="pill burn hidden">🔥 0</span></div>
+          <div class="fighter-name" id="foe-name">The Night Keeper</div>
+          <div class="foe-tag" id="foe-tag"></div>
+          <div class="hp-bar"><div id="foe-hp-fill" class="hp-fill enemy"></div><span id="foe-hp-text">30 / 30</span></div>
+          <div class="status-row">
+            <span id="foe-block" class="pill">🛡 0</span>
+            <span id="foe-burn" class="pill burn hidden">🔥 0</span>
+            <span id="foe-soaked" class="pill soaked hidden">💧 SOAKED +50%</span>
+            <span id="foe-enraged" class="pill enraged hidden">💢 ENRAGED</span>
+          </div>
         </div>
-        <div id="intent-box" title="What the Keeper will do after your turn">
-          <div class="intent-title">INTENT</div>
-          <div id="intent-icon">⚔️</div>
-          <div id="intent-text">Strikes for 7</div>
+        <div class="intent-stack">
+          <div id="intent-box" title="What the foe will do after your turn">
+            <div class="intent-title">INTENT</div>
+            <div id="intent-icon">⚔️</div>
+            <div id="intent-text">Strikes for 7</div>
+          </div>
+          <div id="next-intent" title="And after that">then ⚔️</div>
         </div>
       </div>
-      <div id="keeper-hand" class="hand-row small" aria-label="Keeper hand"></div>
+      <div id="foe-hand" class="hand-row small" aria-label="Foe hand"></div>
     </div>
 
     <div id="table-middle">
@@ -61,11 +74,11 @@
           <div class="avatar">🧣</div>
           <div class="fighter-info">
             <div class="fighter-name">You, the Lantern Runner</div>
-            <div class="hp-bar"><div id="player-hp-fill" class="hp-fill hero"></div><span id="player-hp-text">30 / 30</span></div>
+            <div class="hp-bar"><div id="player-hp-fill" class="hp-fill hero"></div><span id="player-hp-text">28 / 28</span></div>
             <div class="status-row"><span id="player-block" class="pill">🛡 0</span><span id="combo-pill" class="pill combo hidden">✨ Resonance ready</span></div>
           </div>
         </div>
-        <div id="energy-box"><div class="energy-title">LANTERNS</div><div id="energy-pips">⚡⚡⚡</div><div id="deck-label">Deck 14 · Discard 0</div></div>
+        <div id="energy-box"><div class="energy-title">LANTERNS</div><div id="energy-pips">⚡⚡⚡</div><div id="deck-label">Deck 7 · Discard 0</div></div>
         <div class="action-buttons">
           <button id="btn-trade" class="act-btn">♻️ Trade a card</button>
           <button id="btn-end" class="act-btn primary">End turn ⏎</button>
@@ -74,12 +87,22 @@
     </div>
   </section>
 
+  <section id="screen-draft" class="screen hidden">
+    <div class="draft-art" id="draft-art">🎉</div>
+    <h1 id="draft-title">DUEL WON!</h1>
+    <p id="draft-text">The stallholder fans three cards. Take one for your deck — or rest and heal.</p>
+    <div id="draft-choices" class="hand-row draft-row"></div>
+    <button id="btn-skip" class="act-btn">🍜 Skip — rest &amp; heal 4</button>
+    <p class="keys-hint">Keys 1–3 choose · S skip</p>
+  </section>
+
   <section id="screen-end" class="screen hidden">
     <div id="end-art">🏮</div>
     <h1 id="end-title">DAWN BREAKS</h1>
     <p id="end-text">The bazaar glows again.</p>
     <div id="end-stats"></div>
-    <button id="btn-again" class="big-btn">↻ &nbsp;Play again</button>
+    <div id="end-deck"></div>
+    <button id="btn-again" class="big-btn">↻ &nbsp;Run it again</button>
     <p class="keys-hint">Press Enter to play again</p>
   </section>
 </main>
